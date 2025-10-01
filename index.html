@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Explosão de Partículas Neon</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        background: #0a0a0a;
+        overflow: hidden;
+        cursor: none; /* esconde o cursor padrão */
+      }
+      .particle {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        opacity: 1;
+        box-shadow: 0 0 10px currentColor, 0 0 25px currentColor;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script>
+      const colors = [
+        "#ff0000",
+        "#ff7f00",
+        "#ffff00",
+        "#00ff00",
+        "#00cfff",
+        "#0000ff",
+        "#4b0082",
+        "#8f00ff",
+        "#ff00aa",
+        "#ffffff",
+      ];
+
+      // rastro normal no mouse
+      document.addEventListener("mousemove", (e) => {
+        createParticle(e.clientX, e.clientY, false);
+      });
+
+      // explosão ao clicar
+      document.addEventListener("click", (e) => {
+        for (let i = 0; i < 60; i++) {
+          createParticle(e.clientX, e.clientY, true);
+        }
+      });
+
+      function createParticle(x, y, isExplosion) {
+        const particle = document.createElement("div");
+        particle.classList.add("particle");
+
+        // cor aleatória
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.color = color;
+        particle.style.background = color;
+
+        // posição inicial
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+
+        document.body.appendChild(particle);
+
+        // define deslocamento (maior se for explosão)
+        const spread = isExplosion ? 400 : 40;
+
+        // animação
+        anime({
+          targets: particle,
+          left: x + (Math.random() * spread - spread / 2),
+          top: y + (Math.random() * spread - spread / 2),
+          scale: [
+            { value: 1, duration: 0 },
+            { value: 0, duration: 1000 },
+          ],
+          opacity: [
+            { value: 1, duration: 0 },
+            { value: 0, duration: 1000 },
+          ],
+          easing: "easeOutQuad",
+          duration: isExplosion ? 1200 : 800,
+          complete: () => {
+            particle.remove();
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
+
